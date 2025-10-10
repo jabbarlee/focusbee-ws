@@ -3,7 +3,7 @@
  * Handles publishing events to Google Cloud Pub/Sub topics
  */
 
-const { PubSub } = require('@google-cloud/pubsub');
+const { PubSub } = require("@google-cloud/pubsub");
 
 class PubSubService {
   constructor() {
@@ -23,19 +23,25 @@ class PubSubService {
       // 2. Default credentials when running on Google Cloud
       // 3. Explicit credentials passed in options
       const options = {};
-      
+
       if (process.env.GOOGLE_APPLICATION_CREDENTIALS) {
-        console.log('Using service account credentials from:', process.env.GOOGLE_APPLICATION_CREDENTIALS);
+        console.log(
+          "Using service account credentials from:",
+          process.env.GOOGLE_APPLICATION_CREDENTIALS
+        );
       } else if (process.env.GOOGLE_CLOUD_PROJECT_ID) {
         options.projectId = process.env.GOOGLE_CLOUD_PROJECT_ID;
-        console.log('Using project ID:', process.env.GOOGLE_CLOUD_PROJECT_ID);
+        console.log("Using project ID:", process.env.GOOGLE_CLOUD_PROJECT_ID);
       }
 
       this.pubsub = new PubSub(options);
       this.isInitialized = true;
-      console.log('✅ Google Cloud Pub/Sub service initialized successfully');
+      console.log("✅ Google Cloud Pub/Sub service initialized successfully");
     } catch (error) {
-      console.error('❌ Failed to initialize Google Cloud Pub/Sub:', error.message);
+      console.error(
+        "❌ Failed to initialize Google Cloud Pub/Sub:",
+        error.message
+      );
       this.isInitialized = false;
     }
   }
@@ -55,18 +61,18 @@ class PubSubService {
    */
   async publishEvent(topicName, eventData, attributes = {}) {
     if (!this.isReady()) {
-      console.warn('Pub/Sub service not ready, skipping event publication');
+      console.warn("Pub/Sub service not ready, skipping event publication");
       return null;
     }
 
     try {
       const topic = this.pubsub.topic(topicName);
-      
+
       // Prepare the message
       const messageData = {
         ...eventData,
         publishedAt: new Date().toISOString(),
-        serverId: process.env.SERVER_ID || 'unknown',
+        serverId: process.env.SERVER_ID || "unknown",
       };
 
       // Convert to Buffer
@@ -74,8 +80,8 @@ class PubSubService {
 
       // Add default attributes
       const messageAttributes = {
-        source: 'focusbee-ws',
-        environment: process.env.NODE_ENV || 'development',
+        source: "focusbee-ws",
+        environment: process.env.NODE_ENV || "development",
         ...attributes,
       };
 
@@ -85,10 +91,15 @@ class PubSubService {
         attributes: messageAttributes,
       });
 
-      console.log(`📤 Event published to topic '${topicName}' with ID: ${messageId}`);
+      console.log(
+        `📤 Event published to topic '${topicName}' with ID: ${messageId}`
+      );
       return messageId;
     } catch (error) {
-      console.error(`❌ Failed to publish event to topic '${topicName}':`, error.message);
+      console.error(
+        `❌ Failed to publish event to topic '${topicName}':`,
+        error.message
+      );
       throw error;
     }
   }
@@ -99,24 +110,27 @@ class PubSubService {
    */
   async ensureTopicExists(topicName) {
     if (!this.isReady()) {
-      console.warn('Pub/Sub service not ready, cannot ensure topic exists');
+      console.warn("Pub/Sub service not ready, cannot ensure topic exists");
       return false;
     }
 
     try {
       const topic = this.pubsub.topic(topicName);
       const [exists] = await topic.exists();
-      
+
       if (!exists) {
         await topic.create();
         console.log(`📝 Created topic: ${topicName}`);
       } else {
         console.log(`✅ Topic exists: ${topicName}`);
       }
-      
+
       return true;
     } catch (error) {
-      console.error(`❌ Failed to ensure topic '${topicName}' exists:`, error.message);
+      console.error(
+        `❌ Failed to ensure topic '${topicName}' exists:`,
+        error.message
+      );
       return false;
     }
   }
@@ -129,7 +143,7 @@ class PubSubService {
    */
   async createSubscription(topicName, subscriptionName, options = {}) {
     if (!this.isReady()) {
-      console.warn('Pub/Sub service not ready, cannot create subscription');
+      console.warn("Pub/Sub service not ready, cannot create subscription");
       return false;
     }
 
@@ -137,23 +151,28 @@ class PubSubService {
       const topic = this.pubsub.topic(topicName);
       const subscription = topic.subscription(subscriptionName);
       const [exists] = await subscription.exists();
-      
+
       if (!exists) {
         const defaultOptions = {
           ackDeadlineSeconds: 60,
           messageRetentionDuration: 7 * 24 * 60 * 60, // 7 days in seconds
           ...options,
         };
-        
+
         await subscription.create(defaultOptions);
-        console.log(`📝 Created subscription: ${subscriptionName} for topic: ${topicName}`);
+        console.log(
+          `📝 Created subscription: ${subscriptionName} for topic: ${topicName}`
+        );
       } else {
         console.log(`✅ Subscription exists: ${subscriptionName}`);
       }
-      
+
       return true;
     } catch (error) {
-      console.error(`❌ Failed to create subscription '${subscriptionName}':`, error.message);
+      console.error(
+        `❌ Failed to create subscription '${subscriptionName}':`,
+        error.message
+      );
       return false;
     }
   }
@@ -163,15 +182,15 @@ class PubSubService {
    */
   async initializeFocusBeeTopics() {
     const topics = [
-      'focusbee-session-events',
-      'focusbee-user-events',
-      'focusbee-system-events',
+      "focusbee-session-events",
+      "focusbee-user-events",
+      "focusbee-system-events",
     ];
 
     const subscriptions = [
-      { topic: 'focusbee-session-events', subscription: 'session-analytics' },
-      { topic: 'focusbee-user-events', subscription: 'user-analytics' },
-      { topic: 'focusbee-system-events', subscription: 'system-monitoring' },
+      { topic: "focusbee-session-events", subscription: "session-analytics" },
+      { topic: "focusbee-user-events", subscription: "user-analytics" },
+      { topic: "focusbee-system-events", subscription: "system-monitoring" },
     ];
 
     // Ensure topics exist

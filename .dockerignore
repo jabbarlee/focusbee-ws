@@ -7,9 +7,9 @@ README.md
 .nyc_output
 coverage
 .coverage
-*.md
+"*.md"
 test.js
 .DS_Store
 Thumbs.db
 credentials/
-*.json
+"*.json"

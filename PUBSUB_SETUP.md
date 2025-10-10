@@ -32,6 +32,7 @@ This guide will help you set up Google Cloud Pub/Sub integration with your Focus
 ## Step 4: Assign Roles
 
 Assign the following roles to your service account:
+
 - **Pub/Sub Publisher**: Allows publishing messages to topics
 - **Pub/Sub Subscriber**: Allows creating and managing subscriptions
 - **Pub/Sub Admin**: Allows creating and managing topics (optional, for development)
@@ -47,16 +48,19 @@ Assign the following roles to your service account:
 ## Step 6: Local Development Setup
 
 1. Create a `credentials` directory in your project root:
+
    ```bash
    mkdir credentials
    ```
 
 2. Copy your service account key file to the credentials directory:
+
    ```bash
    cp /path/to/your/service-account-key.json ./credentials/
    ```
 
 3. Copy the example environment file:
+
    ```bash
    cp .env.example .env
    ```
@@ -76,6 +80,7 @@ npm install
 ## Step 8: Test the Setup
 
 1. Start the server:
+
    ```bash
    npm start
    ```
@@ -99,13 +104,15 @@ npm install
 The service automatically creates the following topics and subscriptions:
 
 ### Topics:
+
 - `focusbee-session-events`: Session-related events (start, end, complete)
 - `focusbee-user-events`: User-related events
 - `focusbee-system-events`: System and server events
 
 ### Subscriptions:
+
 - `session-analytics`: Processes session events for analytics
-- `user-analytics`: Processes user events for analytics  
+- `user-analytics`: Processes user events for analytics
 - `system-monitoring`: Processes system events for monitoring
 
 ## Event Types
@@ -116,7 +123,7 @@ The server publishes events with the following structure:
 {
   "type": "focus-session-start",
   "sessionId": "session_123",
-  "userId": "user_456", 
+  "userId": "user_456",
   "duration": 1500000,
   "timestamp": 1697123456789,
   "publishedAt": "2023-10-12T10:30:56.789Z",
@@ -130,6 +137,7 @@ The server publishes events with the following structure:
 ```
 
 ### Supported Event Types:
+
 - `focus-session-start`: When a focus session begins
 - `focus-session-end`: When a focus session ends
 - `ritual-complete`: When a ritual is completed
@@ -138,11 +146,13 @@ The server publishes events with the following structure:
 
 ### Common Issues:
 
-1. **Authentication Error**: 
+1. **Authentication Error**:
+
    - Verify your service account key file path
    - Check that the service account has the correct roles
 
 2. **Permission Denied**:
+
    - Ensure Pub/Sub API is enabled
    - Verify service account roles
 

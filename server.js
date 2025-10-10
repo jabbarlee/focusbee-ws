@@ -158,9 +158,9 @@ io.on("connection", (socket) => {
         timestamp: Date.now(),
         metadata: {
           socketId: socket.id,
-          userAgent: socket.handshake.headers['user-agent'],
+          userAgent: socket.handshake.headers["user-agent"],
           ip: socket.handshake.address,
-        }
+        },
       });
     } catch (error) {
       console.error("Failed to publish ritual-complete event:", error.message);
@@ -194,12 +194,15 @@ io.on("connection", (socket) => {
         timestamp: Date.now(),
         metadata: {
           socketId: socket.id,
-          userAgent: socket.handshake.headers['user-agent'],
+          userAgent: socket.handshake.headers["user-agent"],
           ip: socket.handshake.address,
-        }
+        },
       });
     } catch (error) {
-      console.error("Failed to publish focus-session-start event:", error.message);
+      console.error(
+        "Failed to publish focus-session-start event:",
+        error.message
+      );
     }
   });
 
@@ -230,12 +233,15 @@ io.on("connection", (socket) => {
         timestamp: Date.now(),
         metadata: {
           socketId: socket.id,
-          userAgent: socket.handshake.headers['user-agent'],
+          userAgent: socket.handshake.headers["user-agent"],
           ip: socket.handshake.address,
-        }
+        },
       });
     } catch (error) {
-      console.error("Failed to publish focus-session-end event:", error.message);
+      console.error(
+        "Failed to publish focus-session-end event:",
+        error.message
+      );
     }
   });
 
@@ -310,17 +316,21 @@ server.listen(PORT, HOST, async () => {
   console.log(`🚀 WebSocket server running on ${HOST}:${PORT}`);
   console.log(`📊 Health check available at http://${HOST}:${PORT}/health`);
   console.log(`🔗 Environment: ${process.env.NODE_ENV || "development"}`);
-  
+
   // Initialize Google Cloud Pub/Sub topics and subscriptions
   if (pubSubService.isReady()) {
     try {
       await pubSubService.initializeFocusBeeTopics();
-      console.log("📤 Google Cloud Pub/Sub topics and subscriptions initialized");
+      console.log(
+        "📤 Google Cloud Pub/Sub topics and subscriptions initialized"
+      );
     } catch (error) {
       console.error("❌ Failed to initialize Pub/Sub topics:", error.message);
     }
   } else {
-    console.log("⚠️  Google Cloud Pub/Sub not configured - events will not be published");
+    console.log(
+      "⚠️  Google Cloud Pub/Sub not configured - events will not be published"
+    );
   }
 });
 
