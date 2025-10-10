@@ -14,8 +14,14 @@ services:
       - HOST=0.0.0.0
       - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-*}
       - SERVER_ID=focusbee-ws-docker
+      - GOOGLE_CLOUD_PROJECT_ID=${GOOGLE_CLOUD_PROJECT_ID}
+      - GOOGLE_APPLICATION_CREDENTIALS=/app/credentials/service-account-key.json
     env_file:
       - .env
+    volumes:
+      # Mount Google Cloud service account credentials
+      # Make sure to place your service-account-key.json in ./credentials/ directory
+      - ./credentials:/app/credentials:ro
     restart: unless-stopped
     networks:
       - focusbee-network

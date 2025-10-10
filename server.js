@@ -1,6 +1,7 @@
 const { Server } = require("socket.io");
 const http = require("http");
 const cors = require("cors");
+const { publishEvent, pubSubService } = require("./pubsub-service");
 require("dotenv").config();
 
 // Create HTTP server
@@ -130,7 +131,7 @@ io.on("connection", (socket) => {
   });
 
   // Handle ritual completion
-  socket.on("ritual-complete", (data) => {
+  socket.on("ritual-complete", async (data) => {
     if (!data || !data.sessionId) {
       console.error("Invalid ritual-complete data:", data);
       return;
@@ -145,10 +146,29 @@ io.on("connection", (socket) => {
       ...data,
       timestamp: new Date().toISOString(),
     });
+
+    // Publish event to Google Cloud Pub/Sub
+    try {
+      await publishEvent("focusbee-session-events", {
+        type: "ritual-complete",
+        sessionId: data.sessionId,
+        userId: data.userId,
+        timer: data.timer,
+        timerName: data.timerName,
+        timestamp: Date.now(),
+        metadata: {
+          socketId: socket.id,
+          userAgent: socket.handshake.headers['user-agent'],
+          ip: socket.handshake.address,
+        }
+      });
+    } catch (error) {
+      console.error("Failed to publish ritual-complete event:", error.message);
+    }
   });
 
   // Handle focus session start
-  socket.on("focus-session-start", (data) => {
+  socket.on("focus-session-start", async (data) => {
     if (!data || !data.sessionId) {
       console.error("Invalid focus-session-start data:", data);
       return;
@@ -163,10 +183,28 @@ io.on("connection", (socket) => {
       ...data,
       timestamp: new Date().toISOString(),
     });
+
+    // Publish event to Google Cloud Pub/Sub
+    try {
+      await publishEvent("focusbee-session-events", {
+        type: "focus-session-start",
+        sessionId: data.sessionId,
+        userId: data.userId,
+        duration: data.duration,
+        timestamp: Date.now(),
+        metadata: {
+          socketId: socket.id,
+          userAgent: socket.handshake.headers['user-agent'],
+          ip: socket.handshake.address,
+        }
+      });
+    } catch (error) {
+      console.error("Failed to publish focus-session-start event:", error.message);
+    }
   });
 
   // Handle focus session end
-  socket.on("focus-session-end", (data) => {
+  socket.on("focus-session-end", async (data) => {
     if (!data || !data.sessionId) {
       console.error("Invalid focus-session-end data:", data);
       return;
@@ -180,6 +218,25 @@ io.on("connection", (socket) => {
       ...data,
       timestamp: new Date().toISOString(),
     });
+
+    // Publish event to Google Cloud Pub/Sub
+    try {
+      await publishEvent("focusbee-session-events", {
+        type: "focus-session-end",
+        sessionId: data.sessionId,
+        userId: data.userId,
+        actualDuration: data.actualDuration,
+        completedPercentage: data.completedPercentage,
+        timestamp: Date.now(),
+        metadata: {
+          socketId: socket.id,
+          userAgent: socket.handshake.headers['user-agent'],
+          ip: socket.handshake.address,
+        }
+      });
+    } catch (error) {
+      console.error("Failed to publish focus-session-end event:", error.message);
+    }
   });
 
   // Handle disconnect
@@ -249,10 +306,22 @@ server.on("request", (req, res) => {
 const PORT = process.env.PORT || 3001;
 const HOST = process.env.HOST || "0.0.0.0";
 
-server.listen(PORT, HOST, () => {
+server.listen(PORT, HOST, async () => {
   console.log(`🚀 WebSocket server running on ${HOST}:${PORT}`);
   console.log(`📊 Health check available at http://${HOST}:${PORT}/health`);
   console.log(`🔗 Environment: ${process.env.NODE_ENV || "development"}`);
+  
+  // Initialize Google Cloud Pub/Sub topics and subscriptions
+  if (pubSubService.isReady()) {
+    try {
+      await pubSubService.initializeFocusBeeTopics();
+      console.log("📤 Google Cloud Pub/Sub topics and subscriptions initialized");
+    } catch (error) {
+      console.error("❌ Failed to initialize Pub/Sub topics:", error.message);
+    }
+  } else {
+    console.log("⚠️  Google Cloud Pub/Sub not configured - events will not be published");
+  }
 });
 
 // Graceful shutdown
