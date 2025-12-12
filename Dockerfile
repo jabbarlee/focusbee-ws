@@ -22,7 +22,7 @@ RUN chown -R focusbee:nodejs /app
 USER focusbee
 
 # Expose the port the app runs on
-EXPOSE 3001
+EXPOSE 3000
 
 # Define the command to run the application
-CMD ["npm", "start"]
+CMD ["node", "server.js"]

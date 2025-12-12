@@ -39,7 +39,7 @@ npm start
 
 ## Environment Variables
 
-- `PORT`: Server port (default: 3001)
+- `PORT`: Server port (default: 3000)
 - `HOST`: Server host (default: 0.0.0.0)
 - `NODE_ENV`: Environment (development/production)
 - `ALLOWED_ORIGINS`: Comma-separated list of allowed CORS origins

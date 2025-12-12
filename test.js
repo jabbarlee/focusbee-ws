@@ -1,7 +1,7 @@
 const { io } = require("socket.io-client");
 
 // Configuration
-const WEBSOCKET_URL = process.env.WEBSOCKET_URL || "http://localhost:3001";
+const WEBSOCKET_URL = process.env.WEBSOCKET_URL || "http://localhost:3000";
 const SESSION_ID = "test-session-" + Date.now();
 
 console.log("🧪 Starting WebSocket server test...");
